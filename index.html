@@ -34,6 +34,8 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 .gate-card button{width:100%;padding:15px;border-radius:99px;border:none;background:linear-gradient(135deg, #FF7E5F, #FEB47B);color:#fff;font-family:'Mitr';font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 8px 20px rgba(255,126,95,0.3);transition:transform .2s}
 .gate-card button:active{transform:scale(.96)}
 .link-btn{background:none!important;color:var(--primary)!important;margin-top:16px;font-size:14px!important;text-decoration:underline;cursor:pointer;border:none;box-shadow:none!important}
+.conn-info{font-size:12px;color:var(--text-sub);margin-top:10px;word-break:break-all}
+.conn-info.bad{color:var(--danger)}
 
 #home{align-items:center;justify-content:flex-start;padding:24px 20px}
 
@@ -65,7 +67,7 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 
 #chatBtn{margin-top:18px;padding:12px 28px;border-radius:99px;border:1.5px solid var(--primary);background:rgba(255,255,255,0.6);color:var(--primary);font-family:'Mitr';font-size:14.5px;font-weight:500;cursor:pointer;transition:all .2s}
 #chatBtn:hover{background:var(--primary);color:#fff}
-.sync-btn{background:none!important;color:var(--text-sub)!important;font-size:12.5px!important;margin-top:16px;text-decoration:underline;cursor:pointer;border:none}
+.sync-btn{background:none!important;color:var(--text-sub)!important;font-size:12.5px!important;margin-top:16px;text-decoration:underline;cursor:pointer;border:none;font-family:'Mitr'}
 
 #connectingScreen,#callScreen{background:linear-gradient(135deg, #FFEBE0, #FFD2BC);align-items:center;justify-content:center}
 .ripple::before,.ripple::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(255,126,95,0.4);animation:rip 2s infinite}
@@ -110,7 +112,7 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 .submitFeedback{width:100%;padding:14px;border-radius:99px;border:none;background:linear-gradient(135deg, #FF7E5F, #E85D3B);color:#fff;font-family:'Mitr';font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 8px 20px var(--accent-glow)}
 
 .dbBtn{background:linear-gradient(135deg, #3A86EF, #2667CC)!important;box-shadow:0 8px 20px rgba(58,134,239,0.3)!important}
-.testBtn{background:#fff;color:var(--primary);border:1.5px solid var(--primary);font-size:13.5px;padding:10px;margin-bottom:12px;border-radius:99px;cursor:pointer;width:100%;font-weight:500;transition:all .2s}
+.testBtn{background:#fff;color:var(--primary);border:1.5px solid var(--primary);font-size:13.5px;padding:10px;margin-bottom:12px;border-radius:99px;cursor:pointer;width:100%;font-weight:500;transition:all .2s;font-family:'Mitr'}
 .testBtn:hover{background:#FFF3EE}
 
 #statsScreen{padding:20px;background:#FFF8F3}
@@ -137,7 +139,8 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
     <p>AI Companion & Voice Lab</p>
     <input type="password" id="gatePin" placeholder="รหัสผ่านกลุ่มผู้ทดลอง..." onkeydown="if(event.key==='Enter')unlockApp()">
     <button onclick="unlockApp()">เข้าสู่ระบบทดสอบ</button>
-    <div id="gateError" style="color:var(--danger);font-size:13px;margin-top:12px;display:none">รหัสผ่านไม่ถูกต้อง</div>
+    <div id="gateError" style="color:var(--danger);font-size:13px;margin-top:12px;display:none;white-space:pre-wrap"></div>
+    <div class="conn-info" data-conn></div>
     <button class="link-btn" onclick="show('adminLoginScreen')">⚙️ สำหรับแอดมิน (ตั้งค่าระบบ)</button>
   </div>
 </div>
@@ -160,23 +163,23 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 
     <div style="margin-bottom:12px">
       <label style="font-size:13px;font-weight:500">Supabase URL</label>
-      <input type="text" id="setupSupabaseUrl" placeholder="https://..." style="margin-bottom:6px">
+      <input type="text" id="setupSupabaseUrl" placeholder="https://xxxx.supabase.co" style="margin-bottom:6px">
     </div>
-
     <div style="margin-bottom:12px">
       <label style="font-size:13px;font-weight:500">Supabase Anon Key</label>
-      <input type="text" id="setupSupabaseKey" placeholder="eyJhbGci..." style="margin-bottom:6px">
+      <input type="text" id="setupSupabaseKey" placeholder="eyJhbGci... (anon/public)" style="margin-bottom:6px">
       <button class="testBtn" onclick="testSupabaseKey()">🔌 ทดสอบการเชื่อมต่อ Supabase</button>
+      <button class="testBtn" onclick="copySetupLink()">🔗 คัดลอกลิงก์ตั้งค่าสำหรับเครื่องอื่น</button>
     </div>
 
     <div style="margin-bottom:12px">
       <label style="font-size:13px;font-weight:500">OpenAI API Key</label>
-      <input type="password" id="setupOpenAI" placeholder="sk-..." style="margin-bottom:6px">
+      <input type="password" id="setupOpenAI" placeholder="sk-... (เว้นว่าง = ไม่แก้ค่าใน DB)" style="margin-bottom:6px">
       <button class="testBtn" onclick="testApiKey('openai')">🔌 ทดสอบ OpenAI Key</button>
     </div>
     <div style="margin-bottom:12px">
       <label style="font-size:13px;font-weight:500">Gemini API Key</label>
-      <input type="password" id="setupGemini" placeholder="AIza..." style="margin-bottom:6px">
+      <input type="password" id="setupGemini" placeholder="AIza... (เว้นว่าง = ไม่แก้ค่าใน DB)" style="margin-bottom:6px">
       <button class="testBtn" onclick="testApiKey('gemini')">🔌 ทดสอบ Gemini Key</button>
       <button class="testBtn" onclick="checkGeminiModels()">🔍 ตรวจโมเดล Gemini ที่คีย์นี้ใช้ได้</button>
     </div>
@@ -184,10 +187,10 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
       <label style="font-size:13px;font-weight:500">รหัสผ่านกลุ่มผู้ทดลอง</label>
       <input type="password" id="setupPin" placeholder="เช่น 1234" style="margin-bottom:6px">
     </div>
-    <button class="dbBtn" onclick="adminSetupAndSave()" style="margin-bottom:10px;width:100%;padding:14px;border-radius:99px;border:none;color:#fff;font-family:'Mitr';font-size:15px;cursor:pointer">⬆️ บันทึกและเข้ารหัสขึ้น DB</button>
+    <button class="dbBtn" onclick="adminSetupAndSave()" style="margin-bottom:10px;width:100%;padding:14px;border-radius:99px;border:none;color:#fff;font-family:'Mitr';font-size:15px;cursor:pointer">💾 บันทึกการตั้งค่า</button>
     <button class="testBtn" onclick="loadStatsDashboard()" style="background:#FFE3D1;color:var(--primary);border:none;margin-top:4px">📊 วิเคราะห์ต้นทุนและสถิติ</button>
     <button class="link-btn" onclick="show('gateScreen')" style="display:block;width:100%;text-align:center">← กลับไปหน้าแรก</button>
-    <div id="setupMsg" style="font-size:13px;margin-top:12px;text-align:center;white-space:pre-wrap"></div>
+    <div id="setupMsg" style="font-size:13px;margin-top:12px;text-align:center;white-space:pre-wrap;word-break:break-all"></div>
   </div>
 </div>
 
@@ -197,6 +200,7 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
     <h2>📊 วิเคราะห์ต้นทุน & สถิติ</h2>
     <div style="width:38px"></div>
   </div>
+  <div class="conn-info" data-conn style="text-align:center;margin:-8px 0 12px"></div>
   <div class="kpi-grid">
     <div class="kpi-card"><div class="lbl">จำนวนครั้งที่คุย</div><div class="val" id="statTotal">-</div></div>
     <div class="kpi-card"><div class="lbl">คะแนนเฉลี่ย</div><div class="val" id="statSat">- / 5</div></div>
@@ -240,8 +244,9 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
   <button id="callBtn" onclick="startCall()">📞</button>
   <div class="under" id="callUnder">กดโทรหาน้องอุ่นใจ</div>
   <button id="chatBtn" onclick="show('chatScreen')">💬 ส่งข้อความแชท</button>
-  <button class="sync-btn" onclick="syncConfig()">🔄 โหลดการตั้งค่าล่าสุดจากเซิร์ฟเวอร์</button>
-  <button class="link-btn" onclick="show('adminLoginScreen')" style="margin-top:20px;display:block;width:100%;text-align:center;font-size:13.5px!important">⚙️ ไปที่หน้าแอดมิน / ตั้งค่าระบบ</button>
+  <button class="sync-btn" onclick="syncConfig()">🔄 โหลดค่าล่าสุดจากฐานข้อมูล</button>
+  <div class="conn-info" data-conn></div>
+  <button class="link-btn" onclick="show('adminLoginScreen')" style="margin-top:14px;display:block;width:100%;text-align:center;font-size:13.5px!important">⚙️ ไปที่หน้าแอดมิน / ตั้งค่าระบบ</button>
 </div>
 
 <div class="screen center-screen" id="connectingScreen">
@@ -306,20 +311,101 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 <script>
 const ADMIN_SECRET_PASSWORD = "my-super-admin-password-123";
 
+/* ===== การตั้งค่า: ไม่มี URL/Key อยู่ในโค้ด =====
+   - Supabase URL/Key: ตั้งที่ Admin Panel เก็บในเครื่อง (soul_sb_url / soul_sb_key)
+     อัปเดตโค้ดทั้งไฟล์ได้โดยค่าไม่หาย
+   - OpenAI/Gemini Key: โหลดจาก Supabase (shared_configs) ทุกครั้ง ไม่เก็บค้างในเครื่อง */
+const LS_URL='soul_sb_url', LS_KEY='soul_sb_key', LS_PIN='soul_pin', LS_PREF='soul_pref';
+localStorage.removeItem('soul_ab'); // ล้างค่าเก่าที่ทำให้แต่ละเครื่องใช้ API Key ค้าง
+
+function normUrl(u){ return (u||'').trim().replace(/\/+$/,''); }
+
 let cfg = {
-  supabaseUrl: localStorage.getItem('soul_sb_url') || 'https://vsitajtgbmisfwynpevx.supabase.co',
-  supabaseAnonKey: localStorage.getItem('soul_sb_key') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzaXRhanRnYm1pc2Z3eW5wZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDEyMzg4ODksImV4cCI6MjA1NjgxNDg4OX0.MTP1rW8K2y8dFhW7gqR0N3x8C9v5B2m4L1k0J9h8G7F',
+  supabaseUrl: normUrl(localStorage.getItem(LS_URL)),
+  supabaseAnonKey: (localStorage.getItem(LS_KEY)||'').trim(),
   openAiKey: '',
   geminiKey: '',
   tone: 'kid',
   provider: 'random'
 };
-
-let cachedPin = localStorage.getItem('soul_pin') || '';
-
 try{
-  cfg = {...cfg, ...JSON.parse(localStorage.getItem('soul_ab')||'{}')};
+  const pref = JSON.parse(localStorage.getItem(LS_PREF)||'{}');
+  if(pref.tone) cfg.tone = pref.tone;
+  if(pref.provider) cfg.provider = pref.provider;
 }catch(e){}
+
+let cachedPin = localStorage.getItem(LS_PIN) || '';
+
+function savePref(){ localStorage.setItem(LS_PREF, JSON.stringify({tone:cfg.tone, provider:cfg.provider})); }
+function hasSb(){ return !!(cfg.supabaseUrl && cfg.supabaseAnonKey); }
+function projectRef(url){
+  url = url || cfg.supabaseUrl;
+  const m = (url||'').match(/^https?:\/\/([^./]+)\./);
+  return m ? m[1] : (url || '');
+}
+function setSupabase(url, key){
+  cfg.supabaseUrl = normUrl(url);
+  cfg.supabaseAnonKey = (key||'').trim();
+  localStorage.setItem(LS_URL, cfg.supabaseUrl);
+  localStorage.setItem(LS_KEY, cfg.supabaseAnonKey);
+  renderConnInfo();
+}
+function renderConnInfo(){
+  document.querySelectorAll('[data-conn]').forEach(el=>{
+    if(hasSb()){ el.textContent = '🗄️ ฐานข้อมูล: ' + projectRef(); el.classList.remove('bad'); }
+    else { el.textContent = '⚠️ เครื่องนี้ยังไม่ได้ตั้งค่า Supabase (ตั้งที่หน้าแอดมิน หรือเปิดลิงก์ตั้งค่า)'; el.classList.add('bad'); }
+  });
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function sbFetch(path, opts={}, url, key){
+  url = normUrl(url || cfg.supabaseUrl);
+  key = key || cfg.supabaseAnonKey;
+  if(!url || !key) throw new Error('เครื่องนี้ยังไม่ได้ตั้งค่า Supabase\nเข้าหน้าแอดมินเพื่อตั้งค่า หรือเปิดลิงก์ตั้งค่าจากเครื่องที่ใช้งานได้');
+  const r = await fetch(url + path, {
+    cache: 'no-store',
+    ...opts,
+    headers: { 'apikey': key, 'Authorization': 'Bearer ' + key, ...(opts.headers||{}) }
+  });
+  const body = await r.text();
+  if(!r.ok) throw new Error(`Supabase HTTP ${r.status}: ${body}`);
+  return body ? JSON.parse(body) : null;
+}
+
+/* ===== ลิงก์ตั้งค่าสำหรับเครื่องอื่น (มีแค่ URL + anon key) ===== */
+function encodeSetup(url, key){
+  return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({u:normUrl(url), k:key.trim()})))));
+}
+function applySetupFromHash(){
+  const m = location.hash.match(/setup=([^&]+)/);
+  if(!m) return;
+  try{
+    const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    if(!d.u || !d.k) throw new Error('ข้อมูลไม่ครบ');
+    setSupabase(d.u, d.k);
+    alert('✓ ตั้งค่า Supabase ในเครื่องนี้แล้ว\nฐานข้อมูล: ' + projectRef());
+  }catch(e){
+    alert('ลิงก์ตั้งค่าไม่ถูกต้อง: ' + e.message);
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+async function copySetupLink(){
+  const msg = document.getElementById('setupMsg');
+  const url = document.getElementById('setupSupabaseUrl').value.trim();
+  const key = document.getElementById('setupSupabaseKey').value.trim();
+  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Supabase URL และ Anon Key ก่อน'; return; }
+  const link = location.origin + location.pathname + '#setup=' + encodeSetup(url, key);
+  try{
+    await navigator.clipboard.writeText(link);
+    msg.style.color='var(--sage)';
+    msg.textContent = '✓ คัดลอกลิงก์แล้ว ส่งไปเปิดบนมือถือ/เครื่องอื่นครั้งเดียว\n(ลิงก์ไม่มี API Key และรหัสกลุ่ม)\n\n' + link;
+  }catch(e){
+    msg.style.color='var(--text-main)';
+    msg.textContent = 'คัดลอกลิงก์นี้ไปเปิดบนเครื่องอื่น:\n\n' + link;
+  }
+}
 
 const PERSONAS={
   kid:{name:'น้องอุ่นใจ',emoji:'👧',voice:'coral',gVoice:'Leda',desc:'เด็กสาวสดใส',
@@ -336,19 +422,17 @@ const PERSONAS={
 
 if(!PERSONAS[cfg.tone]) cfg.tone='kid';
 if(!['random','openai','gemini'].includes(cfg.provider)) cfg.provider='random';
-if(cfg.openAiKey || cfg.geminiKey){ show('home'); }
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const target = document.getElementById(id);
   if(target) target.classList.add('active');
+  renderConnInfo();
   if(id==='home') { renderPersonaSelectors(); updateHint(); applyPersonaUI(); renderProviders(); }
   if(id==='chatScreen') { renderPersonaSelectors(); applyPersonaUI(); resetChat(); }
 }
 
-function saveCfg(){ localStorage.setItem('soul_ab',JSON.stringify(cfg)); }
-
-function setProvider(p){ cfg.provider=p; saveCfg(); renderProviders(); }
+function setProvider(p){ cfg.provider=p; savePref(); renderProviders(); }
 function renderProviders(){
   document.querySelectorAll('.prov').forEach(b=>b.classList.toggle('active', b.dataset.p===cfg.provider));
 }
@@ -375,7 +459,7 @@ function renderPersonaSelectors(){
 
 function switchPersona(k){
   cfg.tone = k;
-  saveCfg();
+  savePref();
   renderPersonaSelectors();
   applyPersonaUI();
   if(document.getElementById('chatScreen').classList.contains('active')){
@@ -398,6 +482,7 @@ function updateHint(){
   if(hintEl) hintEl.textContent=h<11?'สวัสดีตอนเช้า ทานอาหารเช้าหรือยัง':'วันนี้เป็นยังไงบ้าง เล่าให้ฟังหน่อย';
 }
 
+/* ===== เข้ารหัส / ถอดรหัส ===== */
 async function deriveKey(passcode, salt) {
   const enc = new TextEncoder();
   const keyMaterial = await window.crypto.subtle.importKey("raw", enc.encode(passcode), {name: "PBKDF2"}, false, ["deriveKey"]);
@@ -444,20 +529,84 @@ async function decryptData(base64Str, passcode) {
   } catch(e) { return null; }
 }
 
+/* ===== โหลดค่ากลางจาก DB (ทุกเครื่องอ่านแถวเดียวกัน) ===== */
+async function loadSharedConfig(pin){
+  const rows = await sbFetch('/rest/v1/shared_configs?id=eq.main_config&select=encrypted_data');
+  if(!rows || !rows.length) throw new Error('ไม่พบข้อมูล main_config ในฐานข้อมูล ' + projectRef() + '\nให้แอดมินบันทึก API Key ที่หน้าแอดมินก่อน');
+  const shared = await decryptData(rows[0].encrypted_data, pin);
+  if(!shared) throw new Error('รหัสผ่านกลุ่มไม่ถูกต้อง หรือถอดรหัสข้อมูลไม่ได้');
+  cfg.openAiKey = shared.openAiKey || '';
+  cfg.geminiKey = shared.geminiKey || '';
+  geminiModelCache = null;
+  geminiWorkingChat = '';
+  geminiWorkingLive = '';
+  return shared;
+}
+
+async function unlockApp(silent) {
+  const pinInput = document.getElementById('gatePin');
+  const pin = silent ? cachedPin : pinInput.value.trim();
+  const errEl = document.getElementById('gateError');
+  if(!pin){ if(!silent){ errEl.textContent='กรุณาใส่รหัสผ่านกลุ่ม'; errEl.style.display='block'; } return; }
+  errEl.style.display='block';
+  errEl.style.color='var(--text-sub)';
+  errEl.textContent='กำลังโหลดค่าตั้งค่าจากฐานข้อมูล...';
+  try {
+    await loadSharedConfig(pin);
+    cachedPin = pin;
+    localStorage.setItem(LS_PIN, pin);
+    errEl.style.display='none';
+    show('home');
+  } catch(e) {
+    errEl.style.color='var(--danger)';
+    errEl.textContent = e.message;
+    if(silent) localStorage.removeItem(LS_PIN);
+  }
+}
+
+async function syncConfig(){
+  if(!cachedPin){ alert('กรุณาเข้าสู่ระบบด้วยรหัสกลุ่มอีกครั้ง'); show('gateScreen'); return; }
+  try {
+    await loadSharedConfig(cachedPin);
+    alert('✓ โหลดค่าล่าสุดจากฐานข้อมูล ' + projectRef() + ' สำเร็จ');
+  } catch(e) {
+    alert('✗ โหลดไม่สำเร็จ: ' + e.message);
+  }
+}
+
+/* ===== แอดมิน ===== */
 function verifyAdmin(){
   const pwd = document.getElementById('adminPasswordInput').value.trim();
   const errEl = document.getElementById('adminLoginError');
   if(pwd === ADMIN_SECRET_PASSWORD){
     errEl.style.display='none';
     document.getElementById('adminPasswordInput').value='';
-    document.getElementById('setupSupabaseUrl').value = cfg.supabaseUrl || '';
-    document.getElementById('setupSupabaseKey').value = cfg.supabaseAnonKey || '';
+    document.getElementById('setupSupabaseUrl').value = cfg.supabaseUrl;
+    document.getElementById('setupSupabaseKey').value = cfg.supabaseAnonKey;
     document.getElementById('setupOpenAI').value = cfg.openAiKey || '';
     document.getElementById('setupGemini').value = cfg.geminiKey || '';
     document.getElementById('setupPin').value = cachedPin || '';
+    document.getElementById('setupMsg').textContent = '';
     show('setupScreen');
   } else {
     errEl.style.display='block';
+  }
+}
+
+async function testSupabaseKey(){
+  const msg = document.getElementById('setupMsg');
+  const url = document.getElementById('setupSupabaseUrl').value.trim();
+  const key = document.getElementById('setupSupabaseKey').value.trim();
+  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Supabase URL และ Anon Key'; return; }
+  msg.style.color='var(--text-sub)'; msg.textContent='กำลังทดสอบ Supabase...';
+  try{
+    const cfgRows = await sbFetch('/rest/v1/shared_configs?select=id&id=eq.main_config', {}, url, key);
+    await sbFetch('/rest/v1/ai_experiment_logs?select=id&limit=1', {}, url, key);
+    msg.style.color='var(--sage)';
+    msg.textContent = `✓ เชื่อมต่อ ${projectRef(url)} สำเร็จ\nshared_configs: ${cfgRows && cfgRows.length ? 'พบ main_config' : 'ยังไม่มี main_config'}\nai_experiment_logs: อ่านได้`;
+  }catch(e){
+    msg.style.color='var(--danger)';
+    msg.textContent='✗ ' + e.message;
   }
 }
 
@@ -482,30 +631,137 @@ async function testApiKey(type){
   }
 }
 
-async function testSupabaseKey(){
-  const msg = document.getElementById('setupMsg');
+async function adminSetupAndSave() {
   const url = document.getElementById('setupSupabaseUrl').value.trim();
   const key = document.getElementById('setupSupabaseKey').value.trim();
-  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent=`กรุณาใส่ URL และ Anon Key ให้ครบ`; return; }
-  msg.style.color='var(--text-sub)'; msg.textContent=`กำลังทดสอบ Supabase...`;
-  try{
-    const r = await fetch(`${url}/rest/v1/shared_configs?select=id&limit=1`, {
-      headers: { 'apikey': key, 'Authorization': 'Bearer ' + key }
-    });
-    if(r.ok){
-      msg.style.color='var(--sage)';
-      msg.textContent=`✓ Supabase เชื่อมต่อสำเร็จและคีย์ถูกต้อง!`;
-    } else {
-      const err = await r.json();
-      msg.style.color='var(--danger)';
-      msg.textContent=`✗ Supabase Error: ${err.message || r.status}`;
-    }
-  }catch(e){
+  const openAi = document.getElementById('setupOpenAI').value.trim();
+  const gemini = document.getElementById('setupGemini').value.trim();
+  const pin = document.getElementById('setupPin').value.trim();
+  const msg = document.getElementById('setupMsg');
+
+  if(!url || !key){
     msg.style.color='var(--danger)';
-    msg.textContent=`✗ เชื่อมต่อ Supabase ไม่ได้`;
+    msg.textContent='กรุณาใส่ Supabase URL และ Anon Key';
+    return;
+  }
+
+  // 1) บันทึกการเชื่อมต่อ Supabase ในเครื่องนี้ (อยู่ถาวร อัปเดตโค้ดก็ไม่หาย)
+  setSupabase(url, key);
+
+  // 2) ถ้าไม่ได้ใส่ API Key = แค่ตั้งค่าเครื่องนี้ ไม่เขียนทับค่าใน DB
+  if(!openAi && !gemini){
+    msg.style.color='var(--sage)';
+    msg.textContent = `✓ บันทึกการเชื่อมต่อ ${projectRef()} ในเครื่องนี้แล้ว\n(ไม่ได้แก้ API Key ในฐานข้อมูล)`;
+    if(pin){
+      try{ await loadSharedConfig(pin); cachedPin=pin; localStorage.setItem(LS_PIN,pin); msg.textContent += '\n✓ โหลด API Key จากฐานข้อมูลแล้ว'; }
+      catch(e){ msg.style.color='var(--danger)'; msg.textContent += '\n✗ ' + e.message; }
+    }
+    return;
+  }
+
+  if(!pin){
+    msg.style.color='var(--danger)';
+    msg.textContent='กรุณาใส่รหัสผ่านกลุ่ม เพื่อเข้ารหัส API Key';
+    return;
+  }
+
+  msg.style.color='var(--text-sub)'; msg.textContent='กำลังเข้ารหัสและบันทึกขึ้นฐานข้อมูล...';
+  try {
+    const encrypted = await encryptData({ openAiKey: openAi, geminiKey: gemini }, pin);
+    await sbFetch('/rest/v1/shared_configs?on_conflict=id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main_config', encrypted_data: encrypted })
+    });
+    // อ่านกลับจาก DB เพื่อยืนยันว่าบันทึกจริง
+    await loadSharedConfig(pin);
+    cachedPin = pin;
+    localStorage.setItem(LS_PIN, pin);
+    msg.style.color='var(--sage)';
+    msg.textContent = `✓ บันทึกขึ้น ${projectRef()} สำเร็จ และอ่านกลับได้ถูกต้อง\nทุกเครื่องที่ใช้ฐานข้อมูลนี้จะได้ค่าเดียวกัน`;
+  } catch(e) {
+    msg.style.color='var(--danger)';
+    msg.textContent='✗ บันทึกไม่สำเร็จ: ' + e.message;
   }
 }
 
+/* ===== สถิติ (อ่านทุกแถว) ===== */
+async function fetchAllLogs() {
+  const pageSize = 1000;
+  const all = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await sbFetch(`/rest/v1/ai_experiment_logs?select=*&order=created_at.desc&limit=${pageSize}&offset=${offset}`) || [];
+    all.push(...page);
+    if (page.length < pageSize) return all;
+  }
+}
+
+async function loadStatsDashboard(){
+  show('statsScreen');
+  const listEl = document.getElementById('statLogList');
+  const totalEl = document.getElementById('statTotal');
+  const satEl = document.getElementById('statSat');
+  const costEl = document.getElementById('statCost');
+  const timeEl = document.getElementById('statTime');
+  const oaiStatsEl = document.getElementById('statOpenAIStats');
+  const gemStatsEl = document.getElementById('statGeminiStats');
+
+  listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">กำลังคำนวณต้นทุนและสถิติ...</div>';
+
+  try {
+    const logs = await fetchAllLogs();
+
+    if(!logs.length){
+      totalEl.textContent = '0';
+      satEl.textContent = '- / 5';
+      costEl.textContent = '0.00 บาท';
+      timeEl.textContent = '0 นาที';
+      oaiStatsEl.textContent = '0 ครั้ง (0 นาที)';
+      gemStatsEl.textContent = '0 ครั้ง (0 นาที)';
+      listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">ยังไม่มีข้อมูลการทดลองใช้งาน</div>';
+      return;
+    }
+
+    totalEl.textContent = logs.length;
+    let totalSat = 0, countSat = 0, totalSec = 0;
+    let oaiCount = 0, oaiSec = 0, gemCount = 0, gemSec = 0;
+    const rateOpenAI = 2.50, rateGemini = 0.80;
+
+    logs.forEach(l => {
+      if(l.satisfaction){ totalSat += l.satisfaction; countSat++; }
+      const sec = l.duration_seconds || 0;
+      totalSec += sec;
+      if(l.model_tested === 'openai'){ oaiCount++; oaiSec += sec; }
+      else { gemCount++; gemSec += sec; }
+    });
+
+    satEl.textContent = countSat > 0 ? (totalSat / countSat).toFixed(1) + ' / 5' : '- / 5';
+    timeEl.textContent = (totalSec / 60).toFixed(1) + ' นาที';
+    const oaiCost = (oaiSec / 60) * rateOpenAI;
+    const gemCost = (gemSec / 60) * rateGemini;
+    costEl.textContent = (oaiCost + gemCost).toFixed(2) + ' บาท';
+    oaiStatsEl.innerHTML = `<b>${oaiCount}</b> ครั้ง | ${(oaiSec/60).toFixed(1)} นาที | <b>~${oaiCost.toFixed(2)} บาท</b>`;
+    gemStatsEl.innerHTML = `<b>${gemCount}</b> ครั้ง | ${(gemSec/60).toFixed(1)} นาที | <b>~${gemCost.toFixed(2)} บาท</b>`;
+
+    listEl.innerHTML = logs.map(l => {
+      const sec = l.duration_seconds || 0;
+      return `
+      <div class="log-item">
+        <div style="display:flex;justify-content:space-between;font-weight:500;color:var(--primary)">
+          <span>🗣️ ${escapeHtml(l.persona_chosen || 'ไม่ระบุ')}</span>
+          <span style="font-size:11px;color:var(--text-sub)">${new Date(l.created_at).toLocaleString('th-TH')}</span>
+        </div>
+        <div>โมเดล: <b>${escapeHtml(l.model_tested)}</b> | ระยะเวลา: <b>${Math.floor(sec/60)}น. ${sec%60}วิ.</b></div>
+        <div>คะแนน: ⭐ ${l.satisfaction || 0}/5 (ธรรมชาติ: ${l.naturalness || 0}, ลื่นไหล: ${l.smoothness || 0})</div>
+        ${l.comment ? `<div style="color:var(--text-sub);margin-top:2px">💬 "${escapeHtml(l.comment)}"</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--danger);padding:20px;white-space:pre-wrap">โหลดสถิติไม่สำเร็จ:\n${escapeHtml(e.message)}</div>`;
+  }
+}
+
+/* ===== Gemini: ค้นหาโมเดลอัตโนมัติ ===== */
 let geminiModelCache = null;
 let geminiCacheKey = '';
 let geminiWorkingChat = '';
@@ -527,7 +783,6 @@ async function getGeminiModels(key){
   const name = m => m.name.replace('models/','');
   const has = (m,method) => (m.supportedGenerationMethods||[]).includes(method);
 
-  // ให้ลองพวก flash-latest หรือรุ่นทั่วไปก่อน เพื่อเลี่ยง 3.x high demand
   const chatScore = n => (/flash-latest/.test(n)?4:/flash/.test(n)?3:0) - (/lite/.test(n)?2:0) - (/preview|exp/.test(n)?5:0);
   const chat = all.filter(m=>has(m,'generateContent')).map(name)
     .filter(n=>n.startsWith('gemini') && !/(image|tts|embedding|audio|live|aqa|robotics|computer|vision)/.test(n))
@@ -550,6 +805,7 @@ async function checkGeminiModels(){
   try{
     geminiModelCache=null;
     const {chat, live} = await getGeminiModels(k);
+    geminiModelCache=null;
     msg.style.color='var(--text-main)';
     msg.textContent =
       `💬 โมเดลแชทที่ใช้ได้ (${chat.length}):\n${chat.slice(0,8).join('\n') || '- ไม่มี -'}\n\n` +
@@ -590,177 +846,7 @@ async function geminiChatAuto(contents, systemText){
   throw new Error('ลองแล้วทุกโมเดล ไม่สำเร็จ\n'+errs.join('\n'));
 }
 
-async function adminSetupAndSave() {
-  const sbUrl = document.getElementById('setupSupabaseUrl').value.trim();
-  const sbKey = document.getElementById('setupSupabaseKey').value.trim();
-  const openAi = document.getElementById('setupOpenAI').value.trim();
-  const gemini = document.getElementById('setupGemini').value.trim();
-  const pin = document.getElementById('setupPin').value.trim();
-  const msg = document.getElementById('setupMsg');
-
-  if(!sbUrl || !sbKey){
-    msg.style.color='var(--danger)';
-    msg.textContent='กรุณาใส่ Supabase URL และ Anon Key';
-    return;
-  }
-  if(!pin){
-    msg.style.color='var(--danger)';
-    msg.textContent='กรุณาใส่รหัสผ่านกลุ่ม (Passcode)';
-    return;
-  }
-
-  cfg.supabaseUrl = sbUrl;
-  cfg.supabaseAnonKey = sbKey;
-  cfg.openAiKey = openAi;
-  cfg.geminiKey = gemini;
-  cachedPin = pin;
-  geminiModelCache = null;
-
-  localStorage.setItem('soul_sb_url', sbUrl);
-  localStorage.setItem('soul_sb_key', sbKey);
-  localStorage.setItem('soul_pin', pin);
-  saveCfg();
-
-  msg.style.color='var(--text-sub)'; msg.textContent='กำลังบันทึกและเข้ารหัสขึ้น DB...';
-  try {
-    const encrypted = await encryptData({ openAiKey: openAi, geminiKey: gemini }, pin);
-    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/shared_configs`, {
-      method: 'POST',
-      headers: {
-        'apikey': cfg.supabaseAnonKey,
-        'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
-      },
-      body: JSON.stringify({ id: 'main_config', encrypted_data: encrypted })
-    });
-    if(!r.ok) {
-      const errText = await r.text();
-      throw new Error(`HTTP ${r.status}: ${errText}`);
-    }
-    msg.style.color='var(--sage)';
-    msg.textContent='✓ บันทึกสำเร็จ!';
-  } catch(e) {
-    msg.style.color='var(--danger)';
-    msg.textContent='✗ บันทึกไม่สำเร็จ: ' + (e.message || 'Network Error');
-  }
-}
-
-async function loadStatsDashboard(){
-  show('statsScreen');
-  const listEl = document.getElementById('statLogList');
-  const totalEl = document.getElementById('statTotal');
-  const satEl = document.getElementById('statSat');
-  const costEl = document.getElementById('statCost');
-  const timeEl = document.getElementById('statTime');
-  const oaiStatsEl = document.getElementById('statOpenAIStats');
-  const gemStatsEl = document.getElementById('statGeminiStats');
-
-  listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">กำลังคำนวณต้นทุนและสถิติ...</div>';
-
-  try {
-    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/ai_experiment_logs?order=created_at.desc&limit=100`, {
-      headers: { 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer '+cfg.supabaseAnonKey }
-    });
-    const logs = await r.json();
-
-    if(!logs || logs.length === 0){
-      totalEl.textContent = '0';
-      satEl.textContent = '- / 5';
-      costEl.textContent = '0.00 บาท';
-      timeEl.textContent = '0 นาที';
-      oaiStatsEl.textContent = '0 ครั้ง (0 นาที)';
-      gemStatsEl.textContent = '0 ครั้ง (0 นาที)';
-      listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">ยังไม่มีข้อมูลการทดลองใช้งาน</div>';
-      return;
-    }
-
-    totalEl.textContent = logs.length;
-    let totalSat = 0, countSat = 0, totalSec = 0;
-    let oaiCount = 0, oaiSec = 0, gemCount = 0, gemSec = 0;
-    const rateOpenAI = 2.50, rateGemini = 0.80;
-
-    logs.forEach(l => {
-      if(l.satisfaction){ totalSat += l.satisfaction; countSat++; }
-      const sec = l.duration_seconds || 0;
-      totalSec += sec;
-      if(l.model_tested === 'openai'){ oaiCount++; oaiSec += sec; }
-      else { gemCount++; gemSec += sec; }
-    });
-
-    satEl.textContent = countSat > 0 ? (totalSat / countSat).toFixed(1) + ' / 5' : '- / 5';
-    timeEl.textContent = (totalSec / 60).toFixed(1) + ' นาที';
-    const oaiCost = (oaiSec / 60) * rateOpenAI;
-    const gemCost = (gemSec / 60) * rateGemini;
-    costEl.textContent = (oaiCost + gemCost).toFixed(2) + ' บาท';
-    oaiStatsEl.innerHTML = `<b>${oaiCount}</b> ครั้ง | ${(oaiSec/60).toFixed(1)} นาที | <b>~${oaiCost.toFixed(2)} บาท</b>`;
-    gemStatsEl.innerHTML = `<b>${gemCount}</b> ครั้ง | ${(gemSec/60).toFixed(1)} นาที | <b>~${gemCost.toFixed(2)} บาท</b>`;
-
-    listEl.innerHTML = logs.map(l => `
-      <div class="log-item">
-        <div style="display:flex;justify-content:space-between;font-weight:500;color:var(--primary)">
-          <span>🗣️ ${l.persona_chosen || 'ไม่ระบุ'}</span>
-          <span style="font-size:11px;color:var(--text-sub)">${new Date(l.created_at).toLocaleString('th-TH')}</span>
-        </div>
-        <div>โมเดล: <b>${l.model_tested}</b> | ระยะเวลา: <b>${Math.floor(l.duration_seconds/60)}น. ${l.duration_seconds%60}วิ.</b></div>
-        <div>คะแนน: ⭐ ${l.satisfaction || 0}/5 (ธรรมชาติ: ${l.naturalness || 0}, ลื่นไหล: ${l.smoothness || 0})</div>
-        ${l.comment ? `<div style="color:var(--text-sub);margin-top:2px">💬 "${l.comment}"</div>` : ''}
-      </div>
-    `).join('');
-  } catch(e) {
-    listEl.innerHTML = '<div style="text-align:center;color:var(--danger);padding:20px">โหลดสถิติไม่สำเร็จ กรุณาตรวจสอบตาราง ai_experiment_logs</div>';
-  }
-}
-
-async function unlockApp() {
-  const pin = document.getElementById('gatePin').value.trim();
-  const errEl = document.getElementById('gateError');
-  if(!pin){ errEl.style.display='block'; return; }
-  errEl.style.display='none';
-  try {
-    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/shared_configs?id=eq.main_config`, {
-      headers: { 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer '+cfg.supabaseAnonKey }
-    });
-    const rows = await r.json();
-    if(!rows || rows.length === 0) throw new Error('ไม่พบข้อมูล');
-    const decrypted = await decryptData(rows[0].encrypted_data, pin);
-    if(!decrypted) throw new Error('รหัสผ่านไม่ถูกต้อง');
-    cfg.openAiKey = decrypted.openAiKey || '';
-    cfg.geminiKey = decrypted.geminiKey || '';
-    cachedPin = pin;
-    geminiModelCache = null;
-    localStorage.setItem('soul_pin', pin);
-    saveCfg();
-    show('home');
-  } catch(e) {
-    errEl.textContent='รหัสผ่านกลุ่มไม่ถูกต้อง';
-    errEl.style.display='block';
-  }
-}
-
-async function syncConfig(){
-  if(!cachedPin){ alert('ยังไม่มีบันทึกรหัสผ่านในเครื่อง กรุณาเข้าสู่ระบบใหม่อีกครั้ง'); return; }
-  try {
-    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/shared_configs?id=eq.main_config`, {
-      headers: { 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer '+cfg.supabaseAnonKey }
-    });
-    const rows = await r.json();
-    if(!rows || rows.length === 0) throw new Error('ไม่พบข้อมูล');
-    const decrypted = await decryptData(rows[0].encrypted_data, cachedPin);
-    if(!decrypted) throw new Error('รหัสผ่านไม่ถูกต้อง');
-    cfg.openAiKey = decrypted.openAiKey || '';
-    cfg.geminiKey = decrypted.geminiKey || '';
-    geminiModelCache = null;
-    saveCfg();
-    alert('✓ ซิงค์การตั้งค่าล่าสุดสำเร็จ!');
-  } catch(e) {
-    alert('✗ ซิงค์ไม่สำเร็จ: รหัสผ่านอาจถูกเปลี่ยนหรือเชื่อมต่อไม่ได้');
-  }
-}
-
-// ==========================================================
-// แชท
-// ==========================================================
+/* ===== แชท ===== */
 let chatHistory=[];
 let chatProvider=null;
 
@@ -782,7 +868,7 @@ function resetChat(){
 function renderChat(){
   const b=document.getElementById('chatBody');
   if(!b) return;
-  b.innerHTML=chatHistory.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}">${m.content}</div>`).join('');
+  b.innerHTML=chatHistory.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}">${escapeHtml(m.content)}</div>`).join('');
   b.scrollTop=b.scrollHeight;
 }
 
@@ -798,8 +884,9 @@ async function sendChat(){
         body:JSON.stringify({model:'gpt-4o-mini',max_tokens:300,messages:[{role:'system',content:p.style+' พูดไทย ตอบสั้น'},...chatHistory.slice(-20)]})
       });
       const data=await r.json();
+      if(!r.ok) throw new Error(data.error?.message || ('HTTP '+r.status));
       chatHistory.push({role:'assistant',content:data.choices[0].message.content});
-    }catch(e){chatHistory.push({role:'assistant',content:'(เชื่อมต่อ OpenAI ไม่ได้)'});}
+    }catch(e){chatHistory.push({role:'assistant',content:'(OpenAI Error: '+e.message+')'});}
   } else if(chatProvider==='gemini'){
     try{
       const valid = chatHistory.slice(-20);
@@ -812,11 +899,12 @@ async function sendChat(){
       chatHistory.push({role:'assistant',content:`(Gemini Error: ${e.message})`});
     }
   } else {
-    chatHistory.push({role:'assistant',content:'(ไม่มี API Key ของ AI ที่เลือกไว้)'});
+    chatHistory.push({role:'assistant',content:'(ไม่มี API Key ของ AI ที่เลือกไว้ ลองกด "โหลดค่าล่าสุดจากฐานข้อมูล")'});
   }
   renderChat();
 }
 
+/* ===== ให้คะแนน ===== */
 let currentSession={id:'',model:'',startTime:0,ratings:{nat:0,smooth:0,sat:0}};
 document.querySelectorAll('.stars').forEach(group=>{
   const key=group.dataset.key;
@@ -829,9 +917,7 @@ document.querySelectorAll('.stars').forEach(group=>{
   });
 });
 
-// ==========================================================
-// โทร (Live API - ปรับลดหน่วง ตอบสนองไวขึ้น)
-// ==========================================================
+/* ===== โทร ===== */
 let pc,mediaStream,dc,timerInt,maxTimer,activeModel='';
 let geminiWs=null, micCtx=null, playCtx=null, micProcessor=null, micSource=null;
 let playHead=0, playSources=[], callActive=false, transcriptText='';
@@ -857,7 +943,6 @@ function tryGeminiLive(model, p){
           generationConfig:{
             responseModalities:['AUDIO'],
             speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:p.gVoice}}},
-            // ปรับลด temperature ให้ตอบเร็วและแม่นยำขึ้น
             temperature: 0.6
           },
           systemInstruction:{parts:[{text:p.style+' พูดภาษาไทย คุยโต้ตอบด้วยเสียงสั้นๆ รวดเร็ว เป็นธรรมชาติ ไม่เกริ่นยาว'}]},
@@ -918,7 +1003,6 @@ function queuePcm(b64, mime){
   src.buffer = buf;
   src.connect(playCtx.destination);
   const now = playCtx.currentTime;
-  // ลด buffer buffer หน่วงให้น้อยลงมากที่สุดเพื่อให้เสียงตอบกลับทันที
   if(playHead < now) playHead = now + 0.01;
   src.start(playHead);
   playHead += buf.duration;
@@ -933,7 +1017,6 @@ function stopPlayback(){
 
 function startGeminiMic(stream, ws){
   micSource = micCtx.createMediaStreamSource(stream);
-  // ลดขนาด buffer processor เหลือ 2048 เพื่อส่งข้อมูลไมค์ไวขึ้น (ลดความหน่วง)
   micProcessor = micCtx.createScriptProcessor(2048,1,1);
   const mime = 'audio/pcm;rate='+micCtx.sampleRate;
   micProcessor.onaudioprocess = e=>{
@@ -981,7 +1064,7 @@ async function startGeminiCall(p){
 
 async function startCall(){
   activeModel = pickProvider();
-  if(!activeModel){ alert('ไม่มี API Key ของ AI ที่เลือกไว้'); return; }
+  if(!activeModel){ alert('ไม่มี API Key ของ AI ที่เลือกไว้\nลองกด "โหลดค่าล่าสุดจากฐานข้อมูล"'); return; }
   currentSession={id:'sess_'+Math.random().toString(36).substring(2,9),model:activeModel,startTime:Date.now(),ratings:{nat:0,smooth:0,sat:0}};
   show('connectingScreen');
   const cs=document.getElementById('connectStatus');
@@ -998,7 +1081,7 @@ async function startCall(){
       mediaStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     } catch(micErr) {
       alert('ไม่สามารถเปิดใช้งานไมโครโฟนได้\n\nสาเหตุที่เป็นไปได้:\n1. ยังไม่อนุญาตให้ใช้ไมค์ในเบราว์เซอร์\n2. มือถือ/เบราว์เซอร์บังคับใช้ HTTPS สำหรับไมโครโฟน\n\nรายละเอียด: ' + micErr.message);
-      endCall();
+      endCall(true);
       return;
     }
 
@@ -1008,7 +1091,7 @@ async function startCall(){
         method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
         body:JSON.stringify({session:{type:'realtime',model:'gpt-realtime-mini',instructions:p.style,audio:{output:{voice:p.voice,speed:1.0}}}})
       });
-      if(!csr.ok)throw new Error('OpenAI Error');
+      if(!csr.ok)throw new Error('OpenAI Error HTTP '+csr.status);
       const secret=await csr.json(); const ek=secret.value||secret.client_secret?.value;
       pc=new RTCPeerConnection(); pc.addTrack(mediaStream.getAudioTracks()[0],mediaStream);
       const remoteAudio=document.createElement('audio'); remoteAudio.autoplay=true; remoteAudio.playsInline=true; document.body.appendChild(remoteAudio);
@@ -1016,7 +1099,7 @@ async function startCall(){
       dc=pc.createDataChannel('oai-events');
       const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
       const ansr=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{'Authorization':'Bearer '+ek,'Content-Type':'application/sdp'},body:offer.sdp});
-      if(!ansr.ok)throw new Error('SDP Error');
+      if(!ansr.ok)throw new Error('SDP Error HTTP '+ansr.status);
       await pc.setRemoteDescription({type:'answer',sdp:await ansr.text()});
       callActive=true;
       setupCallUI();
@@ -1024,7 +1107,7 @@ async function startCall(){
       await startGeminiCall(p);
     }
   }catch(err){
-    if(mediaStream){ alert('ต่อสายไม่สำเร็จ\n\n'+err.message); endCall(); }
+    if(mediaStream){ alert('ต่อสายไม่สำเร็จ\n\n'+err.message); endCall(true); }
   }
 }
 
@@ -1033,7 +1116,7 @@ function setupCallUI(){
   transcriptText='';
   const tr = document.getElementById('transcript');
   if(tr && activeModel!=='gemini') tr.textContent='กำลังพูดคุย...';
-  let callStart=Date.now();
+  const callStart=Date.now();
   timerInt=setInterval(()=>{
     const s=Math.floor((Date.now()-callStart)/1000);
     const tm = document.getElementById('timer');
@@ -1047,7 +1130,8 @@ function toggleMute(){
   t.enabled=!t.enabled;document.getElementById('muteBtn').classList.toggle('muted',!t.enabled);
 }
 
-function endCall(){
+function endCall(failed){
+  const wasActive = callActive;
   callActive=false;
   clearInterval(timerInt);clearTimeout(maxTimer);
   stopPlayback();
@@ -1060,7 +1144,11 @@ function endCall(){
   try{dc&&dc.close()}catch(e){} try{pc&&pc.close()}catch(e){}
   try{mediaStream&&mediaStream.getTracks().forEach(t=>t.stop())}catch(e){}
   pc=dc=mediaStream=micCtx=playCtx=micProcessor=micSource=null;
-  document.getElementById('feedbackModal').style.display='flex';
+  if(wasActive && failed!==true){
+    document.getElementById('feedbackModal').style.display='flex';
+  } else {
+    show('home');
+  }
 }
 
 async function submitFeedback(){
@@ -1069,20 +1157,35 @@ async function submitFeedback(){
   document.getElementById('feedbackModal').style.display='none';
   show('home');
 
-  if(cfg.supabaseUrl && cfg.supabaseAnonKey){
-    try{
-      await fetch(`${cfg.supabaseUrl}/rest/v1/ai_experiment_logs`,{
-        method:'POST',headers:{'apikey':cfg.supabaseAnonKey,'Authorization':'Bearer '+cfg.supabaseAnonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
-        body:JSON.stringify({session_id:currentSession.id,model_tested:currentSession.model,persona_chosen:PERSONAS[cfg.tone].name,duration_seconds:duration,naturalness:currentSession.ratings.nat,smoothness:currentSession.ratings.smooth,satisfaction:currentSession.ratings.sat,comment:comment})
-      });
-    }catch(e){}
+  try{
+    await sbFetch('/rest/v1/ai_experiment_logs', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({
+        session_id:currentSession.id,
+        model_tested:currentSession.model,
+        persona_chosen:PERSONAS[cfg.tone].name,
+        duration_seconds:duration,
+        naturalness:currentSession.ratings.nat,
+        smoothness:currentSession.ratings.smooth,
+        satisfaction:currentSession.ratings.sat,
+        comment:comment
+      })
+    });
+  }catch(e){
+    alert('บันทึกผลประเมินไม่สำเร็จ\n\n' + e.message);
   }
+
   currentSession.ratings={nat:0,smooth:0,sat:0};
   document.querySelectorAll('.star').forEach(s=>s.classList.remove('selected'));
   document.getElementById('feedbackComment').value='';
 }
 
+/* ===== เริ่มต้น ===== */
+applySetupFromHash();
+renderConnInfo();
 updateHint();
+if(hasSb() && cachedPin){ unlockApp(true); } // โหลดค่าล่าสุดจาก DB อัตโนมัติ (ไม่ใช้ค่าค้าง)
 </script>
 </body>
 </html>
